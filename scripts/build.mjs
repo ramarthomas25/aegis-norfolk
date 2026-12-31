@@ -1,0 +1,8 @@
+import {mkdirSync,readFileSync,writeFileSync,existsSync} from 'node:fs';
+const files={'/':'index.html','/style.css':'style.css','/app.js':'app.js','/map.js':'map.js','/model.js':'model.js','/optimizer.js':'optimizer.js','/study-notes.md':'study-notes.md','/portfolio.md':'portfolio.md'};
+const assets=Object.fromEntries(Object.entries(files).map(([path,file])=>[path,[file.endsWith('.html')?'text/html':file.endsWith('.css')?'text/css':file.endsWith('.md')?'text/markdown':'text/javascript',readFileSync('web/'+file,'utf8')]]));
+const model=readFileSync('web/model.js','utf8'),api=readFileSync('worker/api.js','utf8'),optimizer=readFileSync('web/optimizer.js','utf8').replace(/^import .*?;\n/,''),assistant=readFileSync('worker/assistant.js','utf8'),security=readFileSync('worker/security.js','utf8');
+mkdirSync('dist/server',{recursive:true});mkdirSync('dist/.openai',{recursive:true});
+writeFileSync('dist/.openai/hosting.json',existsSync('.openai/hosting.json')?readFileSync('.openai/hosting.json'):JSON.stringify({d1:'DB',r2:null}));
+writeFileSync('dist/server/index.js',model+'\n'+optimizer+'\n'+assistant+'\n'+security+'\n'+api+'\nconst ASSETS='+JSON.stringify(assets)+';\nexport {handleApi,getState,mutate,normalizeAlerts,normalizeObservation,source};\nexport default {async fetch(request,env){const path=new URL(request.url).pathname;if(path.startsWith("/api/"))return measuredApi(request,env);const asset=ASSETS[path];if(request.method!=="GET"||!asset)return new Response("Not found",{status:404});return secureResponse(new Response(asset[1],{headers:{"content-type":asset[0]+"; charset=utf-8","cache-control":"no-cache","x-content-type-options":"nosniff"}}))}};\n');
+console.log('Built deployment worker with embedded dashboard assets.');

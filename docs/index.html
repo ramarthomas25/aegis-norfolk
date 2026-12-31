@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AEGIS | Interactive engineering demo</title><style>
+:root{color-scheme:dark;--bg:#0d1420;--panel:#151f2d;--edge:#29384a;--text:#e8f1f7;--sub:#a5b7c9;--teal:#68dfd1;--orange:#f6b875;--red:#ff8a91}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}main,header,footer{max-width:1260px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--edge)}.brand{font-weight:750;letter-spacing:.15em;font-size:22px;color:var(--teal)}.tag{font-size:13px;font-weight:700;border:1px solid #66553c;background:#2a251e;color:#f6b875;border-radius:5px;padding:6px 10px}h1{font-size:clamp(32px,5vw,54px);line-height:1.12;letter-spacing:-.04em;margin:16px 0}h2{font-size:23px;letter-spacing:-.03em;margin:0 0 8px}h3{font-size:16px;margin:0 0 9px}p{margin:0 0 14px}.eyebrow{font-size:13px;letter-spacing:.13em;text-transform:uppercase;color:var(--teal);font-weight:750}.sub{color:var(--sub)}.hero{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;align-items:center;padding:18px 0 28px}.hero p{max-width:690px}.hero-stat{border:1px solid var(--edge);background:linear-gradient(130deg,#153437,#151f2d);padding:22px;border-radius:12px}.hero-stat strong{font-size:40px;color:var(--teal);display:block}.panel{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:20px;min-width:0}.layout{display:grid;grid-template-columns:minmax(250px, .75fr) minmax(0,1.9fr);gap:16px}.output{display:grid;gap:16px}.controls{align-self:start}.field{margin:20px 0}.field label{display:flex;justify-content:space-between;font-weight:650;margin-bottom:7px}select,button,input{font:inherit}select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--edge);padding:10px;border-radius:5px}input[type=range]{width:100%;accent-color:var(--teal)}input[type=checkbox]{accent-color:var(--teal)}button{cursor:pointer;border:1px solid var(--edge);border-radius:6px;padding:11px 15px;background:#223244;color:var(--text);font-weight:650}button:hover{border-color:var(--teal)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:3px}.primary{background:var(--teal);color:#0a2425;border-color:var(--teal)}.btnrow{display:flex;gap:8px;flex-wrap:wrap}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{border:1px solid var(--edge);border-radius:8px;padding:12px}.stat strong{display:block;font-size:28px;color:var(--teal)}.stat small{color:var(--sub)}.bars{display:grid;gap:10px;margin:16px 0}.barrow{display:grid;grid-template-columns:70px 1fr 62px;gap:10px;align-items:center}.track{height:16px;background:#29374a;border-radius:3px;overflow:hidden}.bar{background:var(--teal);height:100%;transition:width .25s ease}.bar.greedy{background:var(--orange)}.graph{width:100%;height:auto;max-height:400px;background:#101a27;border:1px solid var(--edge);border-radius:8px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th{color:var(--sub);font-size:12px;text-transform:uppercase;letter-spacing:.06em}td,th{padding:11px 8px;border-bottom:1px solid var(--edge)}.notice{background:#2a241c;border-left:3px solid var(--orange);padding:10px 12px;color:#e8c9a0;margin-top:12px}.architecture{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.architecture .panel{padding:18px}.chip{display:inline-block;color:var(--teal);font-size:12px;border:1px solid #376b65;border-radius:4px;padding:2px 6px}.linklist{max-height:200px;overflow:auto;display:grid;gap:5px;padding:8px 0}.linklist label{display:flex;gap:8px;font-size:14px;align-items:center}.linklist input{flex-shrink:0}details summary{cursor:pointer;color:var(--teal);font-weight:650}details{margin:15px 0}.muted{font-size:13px;color:var(--sub)}.inline{color:var(--teal)}footer{color:var(--sub);font-size:13px;border-top:1px solid var(--edge)}@media(max-width:800px){.hero,.layout,.architecture{grid-template-columns:1fr}.statgrid{grid-template-columns:repeat(3,1fr)}main,header{padding:16px}.panel{padding:15px}}@media(max-width:470px){.statgrid{grid-template-columns:1fr}.hero-stat strong{font-size:32px}.tag{font-size:10px}header{flex-wrap:wrap}}@media(prefers-reduced-motion:reduce){.bar{transition:none}}
+</style></head>
+<body><header><div class="brand">AEGIS <span class="muted">/ ENGINEERING DEMO</span></div><span class="tag">SIMULATED · READ ONLY</span></header><main>
+<section class="hero"><div><p class="eyebrow">Norfolk, Virginia · Crisis intelligence</p><h1>Better decisions under competing constraints.</h1><p class="sub">An interactive demonstration of explainable risk scoring, graph routing, and exact resource allocation. Adjust a fictional scenario, inspect the plan, and compare the exact solver with a greedy baseline.</p><div class="btnrow"><button class="primary" id="jump">Explore the planner</button><button id="resetHero">Load benchmark</button></div></div><div class="hero-stat"><p class="eyebrow">Controlled 2×2 fixture</p><strong>24 → 17 min</strong><p>29.2% lower aggregate modeled travel cost, with equal coverage and risk priority.</p><small class="sub">Not observed response-time improvement. All costs are fictional.</small></div></section>
+<div class="layout" id="planner"><aside class="panel controls"><h2>Scenario controls</h2><p class="muted">Changes are calculated locally. No database writes or network requests.</p>
+<div class="field"><label for="dataset">Dataset</label><select id="dataset"><option value="benchmark">Controlled benchmark · 2 incidents</option><option value="workspace">Norfolk simulation · 6 incidents</option></select></div>
+<div class="field"><label for="hours">Horizon <span id="hoursValue">3 h</span></label><input id="hours" type="range" min="0" max="6" step="1" value="3"></div>
+<div class="field"><label for="stress">Assumed stress <span id="stressValue">35%</span></label><input id="stress" type="range" min="0" max="100" step="5" value="35"></div>
+<details><summary>Hypothetical road closures</summary><div class="linklist" id="closures"></div></details><div class="btnrow"><button class="primary" id="calculate">Calculate</button><button id="reset">Reset</button></div><p class="muted" style="margin-top:14px">Risk projections use 256 deterministic seeded trials per open incident. No weather prediction model is connected.</p></aside>
+<div class="output"><section class="panel" aria-live="polite"><h2>Allocation comparison</h2><p class="sub" id="resultSummary"></p><div class="statgrid"><div class="stat"><small>Exact coverage</small><strong id="coverage">—</strong></div><div class="stat"><small>Risk priority covered</small><strong id="riskTotal">—</strong></div><div class="stat"><small>Modeled exact travel</small><strong id="exactTime">—</strong></div></div>
+<div class="bars"><div class="barrow"><span>Greedy</span><div class="track"><div class="bar greedy" id="greedyBar"></div></div><strong id="greedyTime"></strong></div><div class="barrow"><span>Exact</span><div class="track"><div class="bar" id="exactBar"></div></div><strong id="exactLabel"></strong></div></div><p id="comparison" class="notice"></p></section>
+<section class="panel"><h2>Synthetic neighborhood network</h2><p class="sub">The route links are a schematic graph, not real roads. Teal indicates the exact plan’s selected route edges; red dashed lines are closed.</p><svg id="graph" class="graph" viewBox="0 0 720 350" role="img" aria-label="Schematic fictional Norfolk neighborhood routing graph"></svg></section>
+<section class="panel"><h2>Exact plan and risk evidence</h2><div class="tablewrap"><table><thead><tr><th>Incident</th><th>Unit</th><th>Route</th><th>Minutes</th></tr></thead><tbody id="assignments"></tbody></table></div><div id="unserved"></div><h3 style="margin-top:20px">Scenario risk forecasts</h3><div class="tablewrap"><table><thead><tr><th>Incident</th><th>Baseline</th><th>Mean</th><th>10th–90th percentile</th></tr></thead><tbody id="risks"></tbody></table></div></section></div></div>
+<section style="margin-top:30px"><h2>What makes this an engineering project?</h2><div class="architecture"><article class="panel"><span class="chip">Data model</span><h3 style="margin-top:10px">Relational state</h3><p class="sub">The full private application uses SQL constraints, atomic updates, revision checking and audit history.</p></article><article class="panel"><span class="chip">Algorithms</span><h3 style="margin-top:10px">Exact allocation</h3><p class="sub">Dijkstra finds paths. Bitmask dynamic programming maximizes coverage, then modeled risk priority, then minimizes cost.</p></article><article class="panel"><span class="chip">Trust</span><h3 style="margin-top:10px">Grounded decisions</h3><p class="sub">The full application uses a constrained evidence-retrieval assistant and validated server permissions. This public-ready demo performs no mutations.</p></article></div></section>
+</main><footer>AEGIS is an educational simulation. It is not affiliated with the City of Norfolk, Palantir, or emergency services. Never use it to coordinate real emergencies.</footer>
+<script>
+const TYPES={Flood:{icon:'≈',need:'Rescue'},'Power outage':{icon:'ϟ',need:'Utility'},'Road closure':{icon:'▰',need:'Public works'},'Medical surge':{icon:'✚',need:'EMS'}};
+const initialIncidents=[
+{id:'INC-1042',type:'Flood',title:'Coastal flooding',area:'Ocean View',lat:36.9511,lon:-76.2525,impact:91,urgency:94,vulnerability:78,status:'Open',time:'08:42',description:'Simulated coastal inundation affecting residential streets and low-lying approaches.'},
+{id:'INC-1041',type:'Medical surge',title:'Emergency department surge',area:'Ghent',lat:36.8611,lon:-76.302,impact:86,urgency:95,vulnerability:79,status:'Open',time:'08:28',description:'Simulated demand exceeds planned emergency transport capacity.'},
+{id:'INC-1040',type:'Road closure',title:'Flooded road segment',area:'Downtown',lat:36.8469,lon:-76.2854,impact:79,urgency:77,vulnerability:66,status:'Open',time:'08:15',description:'Simulated water accumulation interrupts a primary road corridor.'},
+{id:'INC-1039',type:'Power outage',title:'Localized power interruption',area:'Park Place',lat:36.8768,lon:-76.282,impact:69,urgency:72,vulnerability:80,status:'Open',time:'07:56',description:'Simulated utility outage affects a residential service area.'},
+{id:'INC-1038',type:'Flood',title:'Stormwater accumulation',area:'Larchmont',lat:36.896,lon:-76.3082,impact:66,urgency:63,vulnerability:61,status:'Open',time:'07:38',description:'Simulated drainage overload in a low-elevation neighborhood.'},
+{id:'INC-1037',type:'Road closure',title:'Debris obstruction',area:'Ingleside',lat:36.851,lon:-76.229,impact:43,urgency:46,vulnerability:42,status:'Open',time:'07:12',description:'Simulated debris obstructs one road segment; alternatives remain available.'}
+];
+const initialResources=[
+{id:'R-01',name:'Rescue Team Alpha',type:'Rescue',area:'Ocean View',lat:36.938,lon:-76.254,status:'Available',incidentId:null},
+{id:'R-02',name:'Rescue Team Bravo',type:'Rescue',area:'Larchmont',lat:36.892,lon:-76.303,status:'Available',incidentId:null},
+{id:'R-03',name:'EMS Unit 12',type:'EMS',area:'Ghent',lat:36.865,lon:-76.299,status:'Available',incidentId:null},
+{id:'R-04',name:'EMS Unit 18',type:'EMS',area:'Downtown',lat:36.843,lon:-76.282,status:'Available',incidentId:null},
+{id:'R-05',name:'Utility Crew 03',type:'Utility',area:'Park Place',lat:36.881,lon:-76.279,status:'Available',incidentId:null},
+{id:'R-06',name:'Public Works Crew 07',type:'Public works',area:'Downtown',lat:36.851,lon:-76.292,status:'Available',incidentId:null},
+{id:'R-07',name:'Public Works Crew 11',type:'Public works',area:'Ingleside',lat:36.859,lon:-76.231,status:'Available',incidentId:null},
+{id:'R-08',name:'Utility Crew 09',type:'Utility',area:'Lakewood',lat:36.89,lon:-76.245,status:'Offline',incidentId:null},
+{id:'R-09',name:'Rescue Team Charlie',type:'Rescue',area:'East Beach',lat:36.928,lon:-76.197,status:'Offline',incidentId:null}
+];
+function risk(i){return Math.round(.45*i.impact+.35*i.urgency+.20*i.vulnerability)}
+function severity(n){return n>=85?'critical':n>=70?'high':n>=50?'medium':'low'}
+function distance(a,b){let rad=Math.PI/180, dlat=(b.lat-a.lat)*rad,dlon=(b.lon-a.lon)*rad;let h=Math.sin(dlat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dlon/2)**2;return 6371*2*Math.asin(Math.min(1,Math.sqrt(h)))}
+function recommend(i,resources){if(!i||i.status!=='Open')return null;let need=TYPES[i.type].need;return resources.filter(r=>r.status==='Available'&&r.type===need).map(r=>({resource:r,km:distance(i,r)})).sort((a,b)=>a.km-b.km||a.resource.id.localeCompare(b.resource.id))[0]??null}
+function ranked(incidents){return [...incidents].sort((a,b)=>risk(b)-risk(a)||a.id.localeCompare(b.id))}
+function active(incidents){return incidents.filter(i=>i.status!=='Resolved')}
+function nextRecommendation(incidents,resources){for(const i of ranked(active(incidents))){const rec=recommend(i,resources);if(rec)return {incident:i,...rec}}return null}
+function forecast(incidents,boost){return incidents.map(i=>({...i,impact:Math.min(100,i.impact+(i.type==='Flood'||i.type==='Road closure'?boost:Math.round(boost*.3))),urgency:Math.min(100,i.urgency+Math.round(boost*.5))}))}
+function assign(state,incidentId,resourceId){let i=state.incidents.find(x=>x.id===incidentId),r=state.resources.find(x=>x.id===resourceId);if(!i||!r||i.status!=='Open'||r.status!=='Available'||r.type!==TYPES[i.type].need)throw Error('Assignment violates availability, type, or incident status.');i.status='Responding';r.status='Assigned';r.incidentId=i.id;return {incident:i,resource:r}}
+function resolve(state,id){let i=state.incidents.find(x=>x.id===id);if(!i||i.status==='Resolved')throw Error('Incident already resolved or missing.');i.status='Resolved';for(const r of state.resources)if(r.incidentId===id){r.status='Available';r.incidentId=null}return i}
+function createState(){return {version:1,incidents:structuredClone(initialIncidents),resources:structuredClone(initialResources),log:[{action:'Simulation initialized',detail:'6 synthetic incidents and 9 fictional response units loaded.',time:new Date().toISOString()}]}}
+
+// All nodes, connection times and closures are fictional planning assumptions.
+const NODES=['Ocean View','East Beach','Lakewood','Park Place','Larchmont','Ghent','Downtown','Ingleside'];
+const LINKS=[
+{id:'ov-lk',a:'Ocean View',b:'Lakewood',minutes:9},{id:'ov-eb',a:'Ocean View',b:'East Beach',minutes:10},
+{id:'eb-lk',a:'East Beach',b:'Lakewood',minutes:12},{id:'lk-pp',a:'Lakewood',b:'Park Place',minutes:7},
+{id:'lk-in',a:'Lakewood',b:'Ingleside',minutes:11},{id:'pp-la',a:'Park Place',b:'Larchmont',minutes:8},
+{id:'pp-gh',a:'Park Place',b:'Ghent',minutes:5},{id:'la-gh',a:'Larchmont',b:'Ghent',minutes:6},
+{id:'gh-dt',a:'Ghent',b:'Downtown',minutes:7},{id:'dt-in',a:'Downtown',b:'Ingleside',minutes:12},
+{id:'pp-in',a:'Park Place',b:'Ingleside',minutes:13}
+];
+const DEFAULT_CONFIG={dataset:'workspace',hours:3,stress:35,closed:[]};
+function validateConfig(c){
+ if(!c||!['workspace','benchmark'].includes(c.dataset)||!Number.isInteger(c.hours)||c.hours<0||c.hours>6||!Number.isInteger(c.stress)||c.stress<0||c.stress>100||!Array.isArray(c.closed)||c.closed.length>LINKS.length||c.closed.some(k=>!LINKS.some(e=>e.id===k)))throw Error('Invalid planning configuration.');
+ return {...c,closed:[...new Set(c.closed)].sort()};
+}
+// Dijkstra: nonnegative link travel times; disconnected nodes return null.
+function shortestPath(start,end,closed=[]){
+ if(!NODES.includes(start)||!NODES.includes(end))return null;
+ const dist=Object.fromEntries(NODES.map(n=>[n,Infinity])),prev={},remaining=new Set(NODES);dist[start]=0;
+ while(remaining.size){let u=[...remaining].sort((a,b)=>dist[a]-dist[b]||a.localeCompare(b))[0];if(!Number.isFinite(dist[u]))break;remaining.delete(u);if(u===end)break;
+  for(const e of LINKS){if(closed.includes(e.id))continue;let v=e.a===u?e.b:e.b===u?e.a:null;if(!v||!remaining.has(v))continue;let alt=dist[u]+e.minutes;if(alt<dist[v]){dist[v]=alt;prev[v]=u}}
+ }
+ if(!Number.isFinite(dist[end]))return null;
+ let path=[end];while(path[0]!==start)path.unshift(prev[path[0]]);return {minutes:dist[end],path};
+}
+const quantile=(arr,p)=>arr[Math.floor((arr.length-1)*p)];
+const clamp=x=>Math.max(0,Math.min(100,x));
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0}
+function rng(seed){let n=seed||1;return ()=>{n=(Math.imul(1664525,n)+1013904223)>>>0;return n/4294967296}}
+function projectRisk(i,hours,stress,samples=256){
+ const random=rng(hash(i.id+'-AEGIS-v3')),scores=[],base=risk(i);
+ for(let k=0;k<samples;k++){
+  // Synthetic uncertainty: uniformly sampled growth factor, type exposure, capped component scores.
+  const factor=.5+random(),exposure=i.type==='Flood'||i.type==='Road closure'?1:.35;
+  const growth=(hours/6)*(stress/100)*40*factor*exposure;
+  scores.push(risk({...i,impact:clamp(i.impact+growth),urgency:clamp(i.urgency+growth*.55),vulnerability:clamp(i.vulnerability+growth*.12)}));
+ }
+ scores.sort((a,b)=>a-b);return {base,mean:Math.round(scores.reduce((a,b)=>a+b,0)/samples),p10:quantile(scores,.1),p90:quantile(scores,.9),criticalShare:Math.round(100*scores.filter(x=>x>=85).length/samples)};
+}
+function better(a,b){return !b||a.count>b.count||(a.count===b.count&&(a.coveredRisk>b.coveredRisk||(a.coveredRisk===b.coveredRisk&&a.minutes<b.minutes)))}
+const empty=()=>({count:0,coveredRisk:0,minutes:0,pairs:[]});
+function extend(plan,i,r,route,priority){return {count:plan.count+1,coveredRisk:plan.coveredRisk+priority,minutes:plan.minutes+route.minutes,pairs:[...plan.pairs,{incidentId:i.id,incident:i.title,area:i.area,resourceId:r.id,resource:r.name,resourceArea:r.area,minutes:route.minutes,path:route.path,risk:priority}]}}
+function solveAllocation(incidents,resources,routeFn,priorities){
+ const eligible=resources.filter(r=>r.status==='Available').sort((a,b)=>a.id.localeCompare(b.id));
+ if(eligible.length>12)throw Error('Exact solver supports at most 12 available resources.');
+ const ordered=incidents.filter(i=>i.status==='Open').sort((a,b)=>priorities[b.id]-priorities[a.id]||a.id.localeCompare(b.id));
+ const routes=ordered.map(i=>eligible.map(r=>TYPES[i.type]?.need===r.type?routeFn(r,i):null));
+ // Greedy: high projected risk first, nearest eligible route next.
+ let greedy=empty(),used=new Set();
+ ordered.forEach((i,k)=>{const choices=eligible.map((r,j)=>({r,j,route:routes[k][j]})).filter(x=>x.route&&!used.has(x.j)).sort((a,b)=>a.route.minutes-b.route.minutes||a.r.id.localeCompare(b.r.id));const x=choices[0];if(x){used.add(x.j);greedy=extend(greedy,i,x.r,x.route,priorities[i.id])}});
+ // A mask tracks which resources are reserved. For each incident, either skip it
+ // or use one compatible, reachable, unreserved unit. Retain the best objective per mask.
+ let dp=new Map([[0,empty()]]);
+ ordered.forEach((i,k)=>{const next=new Map(dp);for(const [mask,plan] of dp)for(let j=0;j<eligible.length;j++){const route=routes[k][j];if((mask&(1<<j))||!route)continue;const nm=mask|(1<<j),candidate=extend(plan,i,eligible[j],route,priorities[i.id]);if(better(candidate,next.get(nm)))next.set(nm,candidate)}dp=next});
+ let optimal=empty();for(const p of dp.values())if(better(p,optimal))optimal=p;
+ const finish=p=>({...p,unserved:ordered.filter(i=>!p.pairs.some(x=>x.incidentId===i.id)).map(i=>({id:i.id,title:i.title,area:i.area,risk:priorities[i.id],reason:eligible.some(r=>TYPES[i.type]?.need===r.type)?eligible.some((r,j)=>routes[ordered.indexOf(i)][j])?'Competing demand':'No open route':'No matching available unit'}))});
+ return {greedy:finish(greedy),optimal:finish(optimal),openCount:ordered.length,availableCount:eligible.length};
+}
+function benchmarkState(){
+ // Controlled two-by-two counterexample: Ghent unit is closest to priority A,
+ // but it is much more valuable for the second incident in Larchmont.
+ const incident=(id,title,area,score)=>({id,title,area,type:'Flood',status:'Open',impact:score,urgency:score,vulnerability:score});
+ return {incidents:[incident('B-01','Benchmark flood A','Park Place',90),incident('B-02','Benchmark flood B','Larchmont',75)],resources:[{id:'BR-1',name:'Benchmark rescue 1',area:'Ghent',type:'Rescue',status:'Available'},{id:'BR-2',name:'Benchmark rescue 2',area:'Lakewood',type:'Rescue',status:'Available'}]};
+}
+function planScenario(state,config){
+ const c=validateConfig(config),data=c.dataset==='benchmark'?benchmarkState():state;
+ const incidents=data.incidents.filter(i=>i.status==='Open'),resources=data.resources;
+ const forecasts=incidents.map(i=>({id:i.id,title:i.title,area:i.area,...projectRisk(i,c.hours,c.stress)})).sort((a,b)=>b.mean-a.mean);
+ const priorities=Object.fromEntries(forecasts.map(f=>[f.id,f.mean]));
+ const routeCache=new Map(),route=(r,i)=>{let key=r.area+'|'+i.area;if(!routeCache.has(key))routeCache.set(key,shortestPath(r.area,i.area,c.closed));const p=routeCache.get(key);return p?{...p,minutes:p.minutes+2}:null}; // fixed fictional mobilization time
+ const result=solveAllocation(incidents,resources,route,priorities);
+ return {...result,forecasts,config:c,simulation:true,revision:state.revision??null,model:'Exact bitmask dynamic programming',routeModel:'Synthetic neighborhood graph + 2 min mobilization',trials:256};
+}
+
+const $=id=>document.getElementById(id), state=createState(), pos={'Ocean View':[295,43],'East Beach':[570,65],'Lakewood':[430,139],'Park Place':[300,198],'Larchmont':[110,162],'Ghent':[145,270],'Downtown':[300,308],'Ingleside':[556,267]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('closures').innerHTML=LINKS.map(e=>'<label><input type="checkbox" value="'+esc(e.id)+'"> '+esc(e.a)+' – '+esc(e.b)+' ('+e.minutes+' min)</label>').join('');
+function config(){return {dataset:$('dataset').value,hours:Number($('hours').value),stress:Number($('stress').value),closed:[...document.querySelectorAll('#closures input:checked')].map(x=>x.value)}}
+function drawGraph(plan){
+ const paths=new Set(plan.optimal.pairs.flatMap(p=>p.path.slice(1).map((n,i)=>[p.path[i],n].sort().join('|'))));
+ const data=plan.config.dataset==='benchmark'?benchmarkState():state;
+ const svg=LINKS.map(e=>{const [x1,y1]=pos[e.a],[x2,y2]=pos[e.b],closed=plan.config.closed.includes(e.id),used=paths.has([e.a,e.b].sort().join('|'));return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(closed?'#ff8a91':used?'#68dfd1':'#43566a')+'" stroke-width="'+(used?5:2)+'" '+(closed?'stroke-dasharray="7 5"':'')+'/><text x="'+((x1+x2)/2)+'" y="'+((y1+y2)/2-8)+'" fill="#b4c5d6" font-size="13" text-anchor="middle" paint-order="stroke" stroke="#101a27" stroke-width="4">'+e.minutes+'</text>'}).join('');
+ $('graph').innerHTML=svg+NODES.map(n=>{const [x,y]=pos[n],incident=data.incidents.some(i=>i.area===n),resource=data.resources.some(r=>r.area===n&&r.status==='Available');return '<g><circle cx="'+x+'" cy="'+y+'" r="9" fill="'+(incident?'#f6b875':'#23374b')+'" stroke="'+(resource?'#68dfd1':'#a5b7c9')+'" stroke-width="'+(resource?4:2)+'"/><text x="'+x+'" y="'+(y-16)+'" fill="#e3edf6" font-size="14" font-weight="600" text-anchor="middle" paint-order="stroke" stroke="#101a27" stroke-width="4">'+esc(n)+'</text></g>'}).join('');
+}
+function render(){let c=config(),p=planScenario(state,c),g=p.greedy,o=p.optimal,scale=Math.max(g.minutes,o.minutes,1),same=g.count===o.count&&g.coveredRisk===o.coveredRisk;
+ $('hoursValue').textContent=c.hours+' h';$('stressValue').textContent=c.stress+'%';
+ $('resultSummary').textContent=p.openCount+' open fictional incidents · '+p.availableCount+' available fictional units · '+c.closed.length+' closed links';
+ $('coverage').textContent=o.count+'/'+p.openCount;$('riskTotal').textContent=o.coveredRisk;$('exactTime').textContent=o.minutes+' min';$('greedyTime').textContent=g.minutes+' min';$('exactLabel').textContent=o.minutes+' min';$('greedyBar').style.width=g.minutes/scale*100+'%';$('exactBar').style.width=o.minutes/scale*100+'%';
+ $('comparison').textContent=same&&g.minutes>0?'Equal coverage and risk-priority total: '+((g.minutes-o.minutes)/g.minutes*100).toFixed(1)+'% lower aggregate modeled travel cost.': 'Coverage or risk priority differs: costs alone are not a fair comparison. Exact solver prioritizes coverage, then risk, then cost.';
+ $('assignments').innerHTML=o.pairs.map(a=>'<tr><td>'+esc(a.incident)+'</td><td>'+esc(a.resource)+'</td><td>'+esc(a.path.join(' → '))+'</td><td>'+a.minutes+'</td></tr>').join('')||'<tr><td colspan="4">No reachable compatible assignments.</td></tr>';
+ $('unserved').innerHTML=o.unserved.length?'<p class="notice">Unserved: '+o.unserved.map(a=>esc(a.title+' ('+a.reason+')')).join('; ')+'</p>':'<p class="muted" style="margin-top:10px">All open incidents covered in this scenario.</p>';
+ $('risks').innerHTML=p.forecasts.map(f=>'<tr><td>'+esc(f.title)+'</td><td>'+f.base+'</td><td>'+f.mean+'</td><td>'+f.p10+'–'+f.p90+'</td></tr>').join('');drawGraph(p);
+}
+function resetDemo(){ $('dataset').value='benchmark';$('hours').value=3;$('stress').value=35;document.querySelectorAll('#closures input').forEach(x=>x.checked=false);render() }
+$('calculate').addEventListener('click',render);$('reset').addEventListener('click',resetDemo);$('resetHero').addEventListener('click',()=>{resetDemo();$('planner').scrollIntoView({behavior:'smooth'})});$('jump').addEventListener('click',()=>$('planner').scrollIntoView({behavior:'smooth'}));$('dataset').addEventListener('change',render);$('hours').addEventListener('input',()=>{$('hoursValue').textContent=$('hours').value+' h'});$('stress').addEventListener('input',()=>{$('stressValue').textContent=$('stress').value+'%'});render();
+</script></body></html>
